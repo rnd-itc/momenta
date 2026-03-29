@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>لحظة قبل</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --t:#0ab5aa;--td:#047a75;
+  --p:#e8559a;--pd:#a0185c;
+  --tk:#93c5fd;--kd:#1e3a5f;
+  --bg:#f0fafa;--paper:#ffffff;--border:#b2e4e0;
+  --ink:#0a1f1e;--ink2:#1a3a38;--ink3:#6a9e9a;
+}
+html,body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:'Cairo',sans-serif;direction:rtl;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+
+.sc{display:none;flex-direction:column;min-height:100vh;position:relative;z-index:1;padding-bottom:48px}
+.sc.on{display:flex}
+
+/* الغلاف */
+.cover{min-height:100vh;display:grid;grid-template-rows:auto 1fr auto;background:var(--kd);overflow:hidden;position:relative}
+.cover::before{content:'';position:absolute;bottom:0;right:0;left:0;height:55%;
+  background:linear-gradient(135deg,var(--td) 0%,var(--t) 60%,var(--tk) 100%);
+  clip-path:polygon(0 30%,100% 0%,100% 100%,0% 100%)}
+.cover-top{padding:40px 28px 0;position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-start}
+.cv-org{font-size:.7rem;font-weight:700;color:rgba(147,197,253,.6);letter-spacing:.16em;line-height:1.7}
+.cv-tag{background:rgba(147,197,253,.12);border:1px solid rgba(147,197,253,.2);border-radius:50px;padding:5px 14px;font-size:1.08rem;font-weight:700;color:var(--tk);letter-spacing:.1em}
+.cover-mid{display:flex;flex-direction:column;justify-content:center;padding:0 28px;position:relative;z-index:1}
+.cv-timer{font-size:1.08rem;font-weight:700;color:var(--t);letter-spacing:.12em;margin-bottom:10px}
+.cv-h1{font-family:'Cairo',sans-serif;font-size:min(24vw,120px);font-weight:900;line-height:.88;color:#fff;margin-bottom:20px}
+.cv-h1 span{display:block;color:var(--tk)}
+.cv-desc{font-size:1.45rem;line-height:1.85;color:rgba(255,255,255,.65);max-width:300px;margin-bottom:32px}
+.cover-bot{padding:0 28px 48px;position:relative;z-index:1}
+
+.btn{display:flex;align-items:center;justify-content:center;padding:18px 24px;border-radius:14px;border:none;cursor:pointer;font-family:'Cairo',sans-serif;font-size:1.4rem;font-weight:700;width:100%;transition:transform .12s,box-shadow .18s;letter-spacing:.02em}
+.btn:active{transform:scale(.97)}
+.btn-t{background:var(--t);color:#fff;box-shadow:0 6px 24px rgba(10,181,170,.35)}
+.btn-p{background:var(--p);color:#fff;box-shadow:0 6px 24px rgba(232,85,154,.35)}
+.btn-kd{background:var(--kd);color:#fff;box-shadow:0 6px 24px rgba(30,58,95,.3)}
+.btn-ghost{background:transparent;color:var(--td);border:2px solid var(--border)}
+
+.nav{padding:16px 22px;display:flex;align-items:center;justify-content:space-between;background:rgba(240,250,250,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20;border-bottom:1px solid var(--border)}
+.nav-back{background:none;border:none;color:var(--ink3);font-family:'Cairo',sans-serif;font-size:1.15rem;cursor:pointer}
+.nav-step{font-size:1.18rem;font-weight:700;color:var(--t)}
+
+.prog{display:flex;gap:6px;padding:0 22px 16px}
+.pd{flex:1;height:5px;border-radius:50px;background:var(--border);transition:all .35s}
+.pd.done{background:var(--td)}.pd.cur{background:var(--p)}
+
+.pad{padding:24px 22px 0}
+.lbl{font-size:1.08rem;font-weight:700;color:var(--t);letter-spacing:.18em;text-transform:uppercase;margin-bottom:8px}
+.h2{font-family:'Cairo',sans-serif;font-size:3.2rem;font-weight:800;color:var(--kd);margin-bottom:10px;line-height:1.2}
+.body{font-size:1.28rem;line-height:1.88;color:var(--ink2);margin-bottom:16px}
+
+.state-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 22px;margin-bottom:16px}
+.sc-card{background:var(--paper);border:2px solid var(--border);border-radius:16px;padding:18px 14px;cursor:pointer;transition:all .2s}
+.sc-card:active{transform:scale(.97)}
+.sc-card.on-t{border-color:var(--t);background:rgba(10,181,170,.07)}
+.sc-card.on-p{border-color:var(--p);background:rgba(232,85,154,.07)}
+.sc-ico{font-size:3.2rem;margin-bottom:8px;display:block}
+.sc-name{font-size:1.15rem;font-weight:700;color:var(--kd);display:block;margin-bottom:2px}
+.sc-desc{font-size:1.1rem;color:var(--ink3);line-height:1.4;display:block}
+.sc-card.on-t .sc-name{color:var(--td)}
+.sc-card.on-p .sc-name{color:var(--pd)}
+
+.resp-box{margin:0 22px 16px;border-radius:14px;padding:18px;border-right:5px solid var(--p);background:rgba(232,85,154,.06)}
+.rb-p{font-family:'Cairo',sans-serif;font-size:1.3rem;line-height:1.88;color:var(--ink2)}
+.rb-p strong{color:var(--pd)}
+
+/* التنفس */
+.breath-area{display:flex;flex-direction:column;align-items:center;padding:20px 0}
+.bwrap{position:relative;width:190px;height:190px}
+.bwrap svg{width:100%;height:100%;transform:rotate(-90deg)}
+.b-track{fill:none;stroke:var(--border);stroke-width:10}
+.b-fill{fill:none;stroke:var(--t);stroke-width:10;stroke-linecap:round;stroke-dasharray:534;stroke-dashoffset:534;transition:stroke .3s}
+.b-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;width:110px}
+.b-sec{font-family:'Cairo',sans-serif;font-size:3.4rem;font-weight:900;line-height:1;color:var(--t)}
+.b-phase{font-size:1.18rem;font-weight:700;color:var(--ink3);letter-spacing:.1em;margin-top:2px}
+.b-rounds{font-size:1.02rem;font-weight:700;color:var(--ink3);margin-top:14px;letter-spacing:.08em}
+.b-msg{font-size:1.05rem;color:var(--t);margin-top:6px;min-height:20px;font-weight:700}
+.b-start{margin-top:16px;padding:14px 40px;border-radius:50px;border:none;background:var(--t);color:#fff;font-family:'Cairo',sans-serif;font-size:1.3rem;font-weight:700;cursor:pointer;box-shadow:0 4px 18px rgba(10,181,170,.3);transition:transform .12s}
+.b-start:active{transform:scale(.97)}
+.b-start:disabled{opacity:.4;cursor:default}
+
+.zone-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;padding:0 22px;margin-bottom:12px}
+.zone-btn{background:var(--paper);border:2px solid var(--border);border-radius:12px;padding:14px 10px;cursor:pointer;text-align:center;transition:all .2s}
+.zone-btn:active{transform:scale(.97)}
+.zone-btn.done{border-color:var(--t);background:rgba(10,181,170,.09)}
+.zb-ico{font-size:1.4rem;display:block;margin-bottom:4px}
+.zb-n{font-size:1.15rem;font-weight:700;color:var(--ink2);display:block}
+.zone-btn.done .zb-n{color:var(--td)}
+.zone-instr{margin:0 22px 14px;border-radius:12px;padding:14px 16px;background:rgba(10,181,170,.08);border:1px solid rgba(10,181,170,.2);font-size:1.15rem;line-height:1.75;color:var(--td);font-weight:700;display:none}
+
+.anchor-list{padding:0 22px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px}
+.anch-btn{background:var(--paper);border:2px solid var(--border);border-radius:14px;padding:16px 18px;cursor:pointer;font-family:'Cairo',sans-serif;font-size:1.22rem;line-height:1.7;color:var(--ink2);text-align:right;transition:all .2s}
+.anch-btn.on{border-color:var(--p);background:rgba(232,85,154,.07);color:var(--pd)}
+.anch-btn:active{transform:scale(.99)}
+.anchor-show{margin:0 22px 16px;border-radius:16px;background:linear-gradient(135deg,var(--pd),var(--kd));padding:24px;display:none;box-shadow:0 6px 28px rgba(160,24,92,.25)}
+.as-lbl{font-size:.7rem;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.16em;text-transform:uppercase;margin-bottom:10px}
+.as-text{font-family:'Cairo',sans-serif;font-size:1.4rem;color:#fff;line-height:1.85}
+.as-hint{font-size:1.02rem;color:rgba(255,255,255,.55);margin-top:8px}
+
+.final-hero{background:linear-gradient(150deg,var(--kd) 0%,var(--td) 60%,var(--t) 100%);padding:44px 26px;text-align:center;position:relative;overflow:hidden}
+.fh-circle1{position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(147,197,253,.12)}
+.fh-circle2{position:absolute;bottom:-30px;left:-30px;width:160px;height:160px;border-radius:50%;background:rgba(232,85,154,.12)}
+.fh-lbl{font-size:.7rem;font-weight:700;color:rgba(255,255,255,.4);letter-spacing:.18em;text-transform:uppercase;margin-bottom:18px;position:relative;z-index:1}
+.fh-anchor{font-family:'Cairo',sans-serif;font-size:1.5rem;color:#fff;line-height:1.75;margin-bottom:14px;position:relative;z-index:1}
+.fh-ok{font-size:1.02rem;font-weight:700;color:rgba(255,255,255,.55);letter-spacing:.12em;margin-bottom:0;position:relative;z-index:1}
+.hotline-box{margin:20px 22px 0;background:var(--paper);border-radius:16px;padding:20px;text-align:center;box-shadow:0 4px 20px rgba(10,181,170,.15)}
+.hl-n{font-family:'Cairo',sans-serif;font-size:2rem;font-weight:700;color:var(--t);letter-spacing:.04em}
+.hl-s{font-size:1rem;color:var(--ink3);margin-top:4px}
+
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.u{animation:up .5s ease both}
+</style>
+</head>
+<body>
+
+<!-- الغلاف -->
+<div id="s0" class="sc on">
+<div class="cover">
+  <div class="cover-top u">
+    <div class="cv-org">الائتلاف الإسرائيلي<br>للصدمات</div>
+    <div class="cv-tag">90 ثانية</div>
+  </div>
+  <div class="cover-mid">
+    <div class="cv-timer u">⏱ بروتوكول تنظيم سريع</div>
+    <div class="cv-h1 u">لحظة<span>قبل.</span></div>
+    <p class="cv-desc u">ذخيرة نفسية للحظات التي يسبق فيها الجسم العقل. 3 خطوات. 90 ثانية.</p>
+  </div>
+  <div class="cover-bot">
+    <button class="btn btn-t u" onclick="go(1)">مستعد/ة — نبدأ ◀</button>
+  </div>
+</div>
+</div>
+
+<!-- خطوة 1: التعرف على الحالة -->
+<div id="s1" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(0)">رجوع ←</button><span class="nav-step">1 / 4</span></div>
+  <div class="prog" id="pg1"></div>
+  <div class="pad">
+    <div class="lbl">تحديد الحالة</div>
+    <div class="h2">ماذا يحدث الآن؟</div>
+    <p class="body">اختر/ي ما يصف حالك أكثر:</p>
+  </div>
+  <div class="state-grid" id="state-grid"></div>
+  <div id="state-resp" style="display:none">
+    <div class="resp-box"><p class="rb-p" id="resp-p"></p></div>
+    <div style="padding:0 22px"><button class="btn btn-t" onclick="go(2)">نكمل ◀</button></div>
+  </div>
+</div>
+
+<!-- خطوة 2: التنفس -->
+<div id="s2" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(1)">رجوع ←</button><span class="nav-step">2 / 4</span></div>
+  <div class="prog" id="pg2"></div>
+  <div class="pad">
+    <div class="lbl">المرحلة أ — 30 ثانية</div>
+    <div class="h2">تنفس</div>
+    <p class="body" style="margin-bottom:4px">شهيق 4 ثوانٍ، توقف 2، زفير 6. ثلاثة دورات. الزفير الطويل — هذا الجزء الذي يوقف الموجة.</p>
+  </div>
+  <div class="breath-area">
+    <div class="bwrap">
+      <svg viewBox="0 0 190 190"><circle class="b-track" cx="95" cy="95" r="85"/><circle class="b-fill" id="bfill" cx="95" cy="95" r="85"/></svg>
+      <div class="b-center"><div class="b-sec" id="bsec">—</div><div class="b-phase" id="bphase"></div></div>
+    </div>
+    <div class="b-rounds" id="brnds">دورة 0 / 3</div>
+    <div class="b-msg" id="bmsg">اضغط/ي للبداية</div>
+    <button class="b-start" id="bstart" onclick="startBreath()">ابدأ</button>
+  </div>
+  <div id="breath-done" style="display:none;padding:0 22px">
+    <div style="background:rgba(10,181,170,.09);border:1px solid rgba(10,181,170,.2);border-radius:14px;padding:16px;margin-bottom:14px;text-align:center">
+      <p style="font-family:'Cairo',sans-serif;color:var(--td);font-size:1.45rem">الجسم تلقّى الإشارة. نكمل للمرحلة التالية.</p>
+    </div>
+    <button class="btn btn-t" onclick="go(3)">التالي ◀</button>
+  </div>
+</div>
+
+<!-- خطوة 3: التأريض -->
+<div id="s3" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(2)">رجوع ←</button><span class="nav-step">3 / 4</span></div>
+  <div class="prog" id="pg3"></div>
+  <div class="pad">
+    <div class="lbl">المرحلة ب — 30 ثانية</div>
+    <div class="h2">تأريض سريع</div>
+    <p class="body">اضغط/ي على كل منطقة — انتبه/ي لثانية — أطلق/ي. على الأقل ثلاث مناطق.</p>
+  </div>
+  <div class="zone-grid" id="zone-grid"></div>
+  <div class="zone-instr" id="zone-instr"></div>
+  <div id="scan-done" style="display:none;padding:0 22px">
+    <button class="btn btn-t" onclick="go(4)">التالي ◀</button>
+  </div>
+</div>
+
+<!-- خطوة 4: جملة المرساة -->
+<div id="s4" class="sc">
+  <div class="nav"><button class="nav-back" onclick="go(3)">رجوع ←</button><span class="nav-step">4 / 4</span></div>
+  <div class="prog" id="pg4"></div>
+  <div class="pad">
+    <div class="lbl">المرحلة ج — 30 ثانية</div>
+    <div class="h2">جملة المرساة</div>
+    <p class="body">اختر/ي جملة واحدة. قلها/قوليها في نفسك — مرتين، ببطء:</p>
+  </div>
+  <div class="anchor-list" id="anchor-list"></div>
+  <div class="anchor-show" id="anchor-show">
+    <div class="as-lbl">جملتك</div>
+    <div class="as-text" id="as-text"></div>
+    <div class="as-hint">قلها/قوليها مرتين في نفسك، ببطء.</div>
+  </div>
+  <div id="anchor-done" style="display:none;padding:0 22px">
+    <button class="btn btn-p" onclick="go(5)">إنهاء ◀</button>
+  </div>
+</div>
+
+<!-- النهاية -->
+<div id="s5" class="sc">
+  <div class="final-hero">
+    <div class="fh-circle1"></div><div class="fh-circle2"></div>
+    <div class="fh-lbl">90 ثانية — اكتملت</div>
+    <div class="fh-anchor" id="fh-anch"></div>
+    <div class="fh-ok">فعلت/ي ذلك. الآن — المهمة.</div>
+  </div>
+  <div class="hotline-box">
+    <div class="hl-n">israeltraumacoalition.org</div>
+    <div class="hl-s">الائتلاف الإسرائيلي للصدمات</div>
+  </div>
+  <div style="padding:16px 22px 0"><button class="btn btn-ghost" onclick="go(0)">↺ البروتوكول من البداية</button></div>
+</div>
+
+<script>
+var BCIRC=534, bRound=0, selAnchor='', doneZ={};
+
+var STATES=[
+  {ico:'⚡',n:'توتر حاد',d:'قلب سريع / أيدٍ ترتجف',cls:'on-p',
+   r:'<strong>توتر حاد</strong> — جسدك في حالة تأهب كاملة. هذا بالضبط ما يجب أن يحدث. البروتوكول سيعيدك في 90 ثانية.'},
+  {ico:'🧊',n:'تجمّد',d:'فراغ / انفصال',cls:'on-t',
+   r:'<strong>تجمّد</strong> — العقل حماك. الجسم يحتاج إشارة أن الأمر انتهى. نبدأ.'},
+  {ico:'💭',n:'أفكار متكررة',d:'رأس مشغول / لا يتوقف',cls:'on-t',
+   r:'<strong>أفكار لا تتوقف</strong> — التنفس سيخلق توقفاً. 30 ثانية — كافية.'},
+  {ico:'😤',n:'غضب / إحباط',d:'على وشك الانفجار',cls:'on-p',
+   r:'<strong>غضب</strong> — هذه طاقة. الزفير الطويل سيوجّهها.'}
+];
+
+var ZONES=[
+  {n:'الفك',ico:'🦷',t:'شدّ/ي بقوة — 3 ثوانٍ — أطلق/ي تماماً.'},
+  {n:'الكتفان',ico:'💪',t:'ارفع/ي للأذنين — توقف — أطلق/ي.'},
+  {n:'الصدر',ico:'❤️',t:'يد على القلب — أشعر/ي به ينبض.'},
+  {n:'البطن',ico:'🫁',t:'تنفّس/ي للبطن — هل ترتفع؟'},
+  {n:'اليدان',ico:'🤲',t:'قبضة محكمة — أطلق/ي — المس/ي شيئاً.'},
+  {n:'القدمان',ico:'🦵',t:'اضغط/ي قدمك للأرض — 3 ثوانٍ — أطلق/ي.'}
+];
+
+var ANCHORS=[
+  'أنا هنا. أتنفس. أكمل.',
+  'عندي ما أفعله. أعرف ماذا أفعل.',
+  'جسدي يعرف. أثق به.',
+  'كل ما أحتاجه — هنا.',
+  'تحمّلت أشياء صعبة. سأتحمّل هذا أيضاً.'
+];
+
+function setProg(id,cur){
+  var el=document.getElementById('pg'+id);if(!el)return;
+  var h='';for(var i=0;i<4;i++) h+='<div class="pd'+(i<cur?' done':i===cur?' cur':'')+'" ></div>';
+  el.innerHTML=h;
+}
+
+function go(n){
+  document.querySelectorAll('.sc').forEach(function(s){s.classList.remove('on');});
+  var el=document.getElementById('s'+n);if(el)el.classList.add('on');
+  window.scrollTo(0,0);
+  if(n>=1&&n<=4) setProg(n,n);
+  if(n===1) initStates();
+  if(n===2){bRound=0;resetBreath();}
+  if(n===3){doneZ={};initZones();}
+  if(n===4) initAnchors();
+  if(n===5){var fa=document.getElementById('fh-anch');if(fa) fa.textContent=selAnchor||'نكمل.';}
+}
+
+function initStates(){
+  var g=document.getElementById('state-grid');
+  g.innerHTML=STATES.map(function(s,i){
+    return '<div class="sc-card" onclick="pickState('+i+')">'
+      +'<span class="sc-ico">'+s.ico+'</span>'
+      +'<span class="sc-name">'+s.n+'</span>'
+      +'<span class="sc-desc">'+s.d+'</span></div>';
+  }).join('');
+  document.getElementById('state-resp').style.display='none';
+}
+
+function pickState(i){
+  document.querySelectorAll('.sc-card').forEach(function(c,j){
+    c.classList.remove('on-t','on-p');
+    if(j===i) c.classList.add(STATES[i].cls);
+  });
+  var rp=document.getElementById('resp-p');if(rp) rp.innerHTML=STATES[i].r;
+  document.getElementById('state-resp').style.display='block';
+}
+
+function resetBreath(){
+  var f=document.getElementById('bfill'),s=document.getElementById('bsec'),ph=document.getElementById('bphase');
+  var r=document.getElementById('brnds'),m=document.getElementById('bmsg'),b=document.getElementById('bstart');
+  var d=document.getElementById('breath-done');
+  if(f) f.style.strokeDashoffset=BCIRC;
+  if(s) s.textContent='—';if(ph) ph.textContent='';
+  if(r) r.textContent='دورة 0 / 3';if(m) m.textContent='اضغط/ي للبداية';
+  if(b){b.disabled=false;b.textContent='ابدأ';}
+  if(d) d.style.display='none';
+}
+
+function startBreath(){
+  var b=document.getElementById('bstart');if(b){b.disabled=true;b.textContent='...'}
+  doRound(0);
+}
+
+function doRound(r){
+  var phases=[
+    {n:'شهيق',d:4000,col:'var(--t)'},
+    {n:'توقف',d:2000,col:'var(--tk)'},
+    {n:'زفير',d:6000,col:'var(--p)'}
+  ];
+  var total=12000,elapsed=0,pi=0;
+  function runP(){
+    if(!document.getElementById('bfill')) return;
+    var p=phases[pi];
+    var arcS=BCIRC-(BCIRC*elapsed/total),arcE=BCIRC-(BCIRC*(elapsed+p.d)/total);
+    var f=document.getElementById('bfill'),s=document.getElementById('bsec');
+    var ph=document.getElementById('bphase'),rn=document.getElementById('brnds'),m=document.getElementById('bmsg');
+    if(f){f.style.stroke=p.col;}
+    if(ph) ph.textContent=p.n;if(m) m.textContent=p.n;
+    if(rn) rn.textContent='دورة '+(r+1)+' / 3';
+    var t0=null;
+    function frame(ts){
+      if(!document.getElementById('bfill')) return;
+      if(!t0) t0=ts;var prog=Math.min((ts-t0)/p.d,1);
+      var sc=Math.ceil(p.d/1000*(1-prog));if(s) s.textContent=sc||'';
+      if(f) f.style.strokeDashoffset=arcS+(arcE-arcS)*prog;
+      if(prog<1){requestAnimationFrame(frame);}
+      else{
+        pi++;elapsed+=p.d;
+        if(pi<phases.length){requestAnimationFrame(runP);}
+        else{
+          var nr=r+1;
+          if(nr<3){
+            if(f) f.style.strokeDashoffset=BCIRC;
+            if(s) s.textContent='—';if(ph) ph.textContent='';
+            setTimeout(function(){doRound(nr);},700);
+          } else {
+            if(s) s.textContent='✓';if(ph) ph.textContent='تم';
+            document.getElementById('breath-done').style.display='block';
+          }
+        }
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+  runP();
+}
+
+function initZones(){
+  var g=document.getElementById('zone-grid');
+  g.innerHTML=ZONES.map(function(z,i){
+    return '<div class="zone-btn" id="zb'+i+'" onclick="tapZone('+i+')">'
+      +'<span class="zb-ico">'+z.ico+'</span><span class="zb-n">'+z.n+'</span></div>';
+  }).join('');
+  document.getElementById('zone-instr').style.display='none';
+  document.getElementById('scan-done').style.display='none';
+}
+
+function tapZone(i){
+  doneZ[i]=true;
+  var el=document.getElementById('zb'+i);if(el) el.classList.add('done');
+  var instr=document.getElementById('zone-instr');
+  if(instr){instr.style.display='block';instr.textContent=ZONES[i].t;}
+  if(Object.keys(doneZ).length>=3) document.getElementById('scan-done').style.display='block';
+}
+
+function initAnchors(){
+  selAnchor='';
+  var c=document.getElementById('anchor-list');
+  c.innerHTML=ANCHORS.map(function(a,i){
+    return '<div class="anch-btn" onclick="pickAnch('+i+',this)">'+a+'</div>';
+  }).join('');
+  document.getElementById('anchor-show').style.display='none';
+  document.getElementById('anchor-done').style.display='none';
+}
+
+function pickAnch(i,el){
+  selAnchor=ANCHORS[i];
+  document.querySelectorAll('.anch-btn').forEach(function(a){a.classList.remove('on');});
+  el.classList.add('on');
+  var as=document.getElementById('anchor-show'),at=document.getElementById('as-text');
+  if(at) at.textContent=selAnchor;
+  if(as) as.style.display='block';
+  document.getElementById('anchor-done').style.display='block';
+}
+</script>
+</body>
+</html>
